@@ -29,8 +29,8 @@ def login():
                     if sisa > 0:
                         print(f"Username atau password salah! Sisa percobaan: {sisa}")
                     else:
-                        print("Username atau password salah 3 kali. Silakan tunggu 5 menit sebelum mencoba lagi.")
-                        time.sleep(300)
+                        print("Username atau password salah 3 kali.")
+                        input("\nTekan Enter untuk kembali...")
             except KeyboardInterrupt:
                 print("\nLogin dibatalkan.")
                 return False, None
@@ -47,23 +47,35 @@ def register():
     try:
         bersihkan_layar()
         print("=== REGISTER PENGGUNA BARU ===")
-        username = input("Masukkan username: ").lower()
-        
-        if not username or username.strip() == "":
-            print("Username tidak boleh kosong!")
-            return
-        
-        password = pwinput.pwinput(prompt="Masukkan Password: ", mask="*")
-        
-        if not password or password.strip() == "":
-            print("Password tidak boleh kosong!")
-            return
+        percobaan = 0
 
-        if username in data.data_pengguna:
-            print("Username sudah digunakan!")
-        else:
+        while percobaan < 3:
+            username = input("Masukkan username: ").strip().lower()
+
+            if not username:
+                percobaan += 1
+                print(f"Username tidak boleh kosong! Sisa percobaan: {3 - percobaan}")
+                continue
+
+            password = pwinput.pwinput(prompt="Masukkan Password: ", mask="*")
+
+            if not password or password.strip() == "":
+                percobaan += 1
+                print(f"Password tidak boleh kosong! Sisa percobaan: {3 - percobaan}")
+                continue
+
+            if username in data.data_pengguna:
+                percobaan += 1
+                print(f"Username sudah digunakan! Sisa percobaan: {3 - percobaan}")
+                continue
+
             data.data_pengguna[username] = {"password": password, "level": "user"}
             print("Registrasi berhasil! Silakan login.")
+            input("Tekan Enter untuk lanjut...")
+            return
+
+        print("Percobaan registrasi habis. Silakan coba lagi nanti.")
+        input("\nTekan Enter untuk kembali...")
     except KeyboardInterrupt:
         print("\n\nRegistrasi dibatalkan.")
     except Exception as e:
